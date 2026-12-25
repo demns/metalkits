@@ -10,4 +10,5 @@ fetch('/page.html').then(r => { if (!r.ok) throw r.status; return r.text(); }).t
   html = html.replace(/<meta name="robots" content="noindex"><title>.*?<\/title>/, () => head);
   document.open(); document.write(html); document.close();
 }).catch(() => document.documentElement.classList.remove('js'));
+navigator.serviceWorker?.register('/sw.js').catch(() => {});
 })();
