@@ -3,6 +3,7 @@
 window.KITS_IMG = async n => '/images/' + n + '.webp';
 document.documentElement.classList.add('js');
 const done = new Promise(r => document.readyState === 'loading' ? addEventListener('DOMContentLoaded', r) : r());
+done.then(() => { try { const mine = document.getElementById('mine'); mine.textContent = mine.textContent.replace('0', Object.values(JSON.parse(localStorage.getItem('kits-have')) || {}).filter(x => x[0]).length); } catch {} });
 fetch('/page.html').then(r => { if (!r.ok) throw r.status; return r.text(); }).then(async html => {
   await done;
   if (!/<\/html>\s*$/.test(html)) throw 'incomplete';

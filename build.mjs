@@ -71,8 +71,8 @@ ${found ? `<link rel="canonical" href="${here}">` : ''}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.png" sizes="96x96" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Bburago metal kits"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${here}"><meta property="og:image" content="${SITE}/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">${json}</script><!--/head-->
-<link rel="stylesheet" href="/text.css"><script src="/open.js"></script></head>
-<body><header><a href="/">Bburago metal kits</a><nav><a href="/">Kits</a> <a href="/overviews/">Overviews</a> <a href="/sale/">On sale now</a></nav></header>
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/text.css"><script src="/open.js"></script></head>
+<body><header class="band"><a class="logo" href="/">Bburago metal kits</a><nav>${[['', 'Kits'], ['overviews', 'Overviews'], ['sale', 'On sale now']].map(([p, name]) => `<a href="/${p && p + '/'}"${p === (path === 'overviews' || path === 'sale' ? path : '') ? ' aria-current="page"' : ''}>${name}</a>`).join('')}</nav><span id="mine">I have 0 of ${kits.length}</span></header>
 <main>${crumb ? `<p><a href="/">Kits</a> / ${link(...crumb)}</p>` : ''}<h1>${esc(title)}</h1>
 ${body}</main>
 <footer><p>Do you have photos of a missing kit, want to make a complaint or found a mistake? Write to <a href="mailto:${MAIL.replace('+', '%2B')}">${MAIL}</a>.</p><p>Box years for 1:18 come from <a href="http://www.bburago2000.de/">Bburago2000.de</a>, for 1:43 from the <a href="http://bburago.info/">Bburago.info</a> museum. The others are estimates.</p></footer></body></html>
