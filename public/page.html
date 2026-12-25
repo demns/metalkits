@@ -4,8 +4,10 @@
 <meta name="claude:search" content="Collector's site of Bburago die-cast metal car kits with box photos, sorted by box design from the oldest to today. A person picks a box design from a menu, taps cars on the real back of the box, reads code, version and price, ticks the kits they own and sees what is on sale now. White page, slim red header, yellow accents. Also: Burago kit catalogue, model car collection tracker.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(/fonts/archivo-ext.woff2) format('woff2');unicode-range:U+100-130,U+132-151,U+154-17F,U+18F,U+192,U+218-21B,U+1E9E,U+20BD}
+@font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(/fonts/archivo.woff2) format('woff2');unicode-range:U+20-7E,U+A0-FF,U+131,U+152-153,U+2BC,U+2C6,U+2DA,U+2DC,U+2009,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2032-2033,U+2039-203A,U+2044,U+20AC,U+2122,U+2191,U+2193,U+2212}
 /* Box photos carry the page; everything else stays plain. Red, black and yellow from the badge. */
 :root{color-scheme:light dark;--red:light-dark(#d3122a,#b30f23);--sun:#ffd21f;--bg:light-dark(#fff,#151213);--ink:light-dark(#17120f,#f5f0ec);--soft:light-dark(#625a55,#b9afa9);--line:light-dark(#ded8d3,#3a3331);--plate:light-dark(#f3f0ed,#211c1b);--link:light-dark(#b00d22,#ff929b);--tile:light-dark(#fff,#262120)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
