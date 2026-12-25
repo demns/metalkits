@@ -1,0 +1,4 @@
+/* the readable version of each page, shown until the full site is loaded */
+:root{color-scheme:light dark}body{margin:0;background:light-dark(#fff,#151213);color:light-dark(#17120f,#f5f0ec);font:16px/1.5 Archivo,Arial,sans-serif}
+header,main,footer{padding:0 max(16px,calc((100vw - 1320px)/2))}header{background:light-dark(#d3122a,#b30f23);min-height:56px;display:flex;flex-wrap:wrap;align-items:center;gap:0 24px;font-weight:700}header>a{font-size:22px;margin-right:auto}header a{color:#fff;text-decoration:none}nav a{margin-left:16px}
+.js main,.js footer,.js nav{visibility:hidden}main a{color:light-dark(#b00d22,#ff929b);display:inline-block;padding:2px 0}li{margin:6px 0}h1{font-size:28px;line-height:1.15}dt{font-weight:700;margin-top:10px}dd{margin:0}footer{background:#17120f;color:#f5f0ec;padding-block:20px;margin-top:40px}footer a{color:#ffd21f}
