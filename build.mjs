@@ -4,7 +4,7 @@ import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 
 const SITE = 'https://metalkits.samsonau.net';
 const MAIL = 'dzmitrysamsonau+metalkits@gmail.com';
-const HOME = 'Bburago metal kits: every kit since 1980, by box design';
+const HOME = 'Bburago metal kits: list of every kit since 1980, with prices';
 const { date, offers, boxes, kits } = JSON.parse(readFileSync('kits.json', 'utf8'));
 
 // ---- helpers
@@ -27,6 +27,14 @@ const boxOf = k => boxes[k.box];
 const scaleOf = k => k.scale === 'Scale not known' ? '' : k.scale;
 const versionOf = k => k.ver || 'version not known';
 
+// a page for every scale and for every make with 10 kits or more. page.html has the same list (BIG)
+const makes = { Red: 'Red Bull', 'Mercedes-AMG': 'Mercedes-Benz', Kremer: 'Porsche', Buggy: 'Schlesser', Range: 'Land Rover' };
+const makeOf = k => makes[k.car.split(' ')[0]] || (k.car.match(/^(Alfa Romeo|Aston Martin|Land Rover|Range Rover|Rolls.Royce)/) || k.car.match(/^\S+/))[0];
+const slug = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const scales = ['1:18', '1:24', '1:32', '1:43'].map(s => ({ path: 'scale-' + s.replace(':', '-'), name: s, kits: kits.filter(k => k.scale === s || k.bs === s) }));
+const brands = uniq(kits.map(makeOf)).map(name => ({ path: slug(name), name, kits: kits.filter(k => makeOf(k) === name) })).filter(b => b.kits.length > 9).sort((a, b) => b.kits.length - a.kits.length);
+const groups = [...scales, ...brands];
+
 const money = ([mid, low, high, n], one, many) => n === 1 ? `€${num(mid)} (${one})` : `about €${num(mid)} (${n} ${many}, €${num(low)} to €${num(high)})`;
 const prices = k => [
   k.shop && ['Bburago shop', `€${k.shop[0]}, ${k.shop[1] ? 'in stock' : 'sold out'} in ${month}`],
@@ -37,11 +45,12 @@ const prices = k => [
 // ---- names
 const boxYears = b => b.when ? `${b.name}, ${b.when[0].toLowerCase()}${b.when.slice(1)}` : b.name;
 const kitName = k => join(' ', 'Bburago', k.code, k.car);
-const kitTitle = k => `${kitName(k)}, ${versionOf(k)}, ${boxOf(k).name}`;
+const kitTitle = k => `${join(' ', kitName(k), scaleOf(k), 'metal kit')}, ${versionOf(k)}, ${boxOf(k).name}`;
 const codeTitle = c => {
   const cars = uniq(byCode[c].map(k => k.car)), scales = uniq(byCode[c].map(scaleOf)).join(' and ');
   return `Bburago ${c} ${cars.slice(0, 2).join(' / ')}${cars.length > 2 ? ' and more' : ''}${scales ? `, ${scales}` : ''} metal kit`;
 };
+const groupTitle = g => `Bburago ${g.name} metal kits: all ${g.kits.length} kits, with prices`;
 const boxTitle = b => `${b.name}${b.when ? ` (${b.when})` : ''}: ${b.kits.length} Bburago metal kits`;
 
 // ---- pages
@@ -55,7 +64,7 @@ function page(path, title, desc, body, data, crumb, file = join('/', path, 'inde
   const found = file !== '404.html', here = url(path);
   desc = desc.replace(/\s+/g, ' ').trim();
   const graph = [
-    { '@type': 'WebSite', '@id': SITE + '/#site', url: SITE + '/', name: 'Bburago metal kits', description: "Collector's catalogue of Bburago die-cast metal car kits", inLanguage: 'en', author: { '@type': 'Person', name: 'Dzmitry Samsonau', url: 'https://samsonau.net/' } },
+    { '@type': 'WebSite', '@id': SITE + '/#site', url: SITE + '/', name: 'Bburago metal kits', alternateName: ['Burago metal kits', 'metalkits.samsonau.net'], description: "Collector's catalogue of Bburago die-cast metal car kits", inLanguage: 'en', author: { '@type': 'Person', name: 'Dzmitry Samsonau', url: 'https://samsonau.net/' } },
     { '@id': here, url: here, name: title, description: desc, inLanguage: 'en', isPartOf: { '@id': SITE + '/#site' }, dateModified: date, ...data },
   ];
   if (crumb) graph.push({ '@type': 'BreadcrumbList', itemListElement: [['', 'Kits'], crumb, [path, title]].map(([p, name], i) => ({ '@type': 'ListItem', position: i + 1, name, item: url(p) })) });
@@ -91,7 +100,7 @@ for (const k of kits) {
   ].filter(Boolean);
   const desc = `${kitName(k)}, ${versionOf(k)}${scaleOf(k) && `, ${scaleOf(k)} scale`} die-cast metal kit. Box: ${boxYears(b)}.${p.length ? ` ${p.map(x => x.join(': ')).join('. ')}.` : ''}`;
   page(k.s, kitTitle(k), desc,
-    `<dl>${rows.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}<dt>Box</dt><dd>${link('box-' + b.slug, boxYears(b))}</dd></dl>` + (same.length ? `<h2>Other kits with code ${esc(k.code)}</h2>${ul(same.map(o => kitLine(o)))}` : ''),
+    `<dl>${rows.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}<dt>Box</dt><dd>${link('box-' + b.slug, boxYears(b))}</dd></dl>` + `<p>${groups.filter(g => g.kits.includes(k)).map(g => link(g.path, `All ${g.name} kits (${g.kits.length})`)).join(' ')}</p>` + (same.length ? `<h2>Other kits with code ${esc(k.code)}</h2>${ul(same.map(o => kitLine(o)))}` : ''),
     { '@type': 'ItemPage', about: { '@type': 'Thing', name: kitName(k), description: desc, ...(k.code && { identifier: k.code }) } },
     same.length ? [k.code, 'Code ' + k.code] : ['box-' + b.slug, b.name]);
 }
@@ -110,22 +119,30 @@ for (const b of boxes) {
     { '@type': 'CollectionPage', mainEntity: itemList(list.map(k => [k.s, kitTitle(k)])) }, ['overviews', 'Overviews']);
 }
 
+for (const g of groups) {
+  const list = g.kits, by = uniq(list.map(k => k.box)).map(i => boxes[i]), brand = brands.includes(g);
+  const about = brand ? `All ${list.length} Bburago (Burago) metal kits of ${g.name} cars, in ${uniq(list.map(scaleOf)).sort().join(', ')}` : `All ${list.length} Bburago (Burago) metal kits in ${g.name}`;
+  page(g.path, groupTitle(g), `${about}: codes, versions, boxes from 1980 to today, asking prices and sold prices.`,
+    `<p>${esc(about)}, oldest box first.</p>${by.map(b => `<h2>${link('box-' + b.slug, boxYears(b))}</h2>${ul(list.filter(k => boxOf(k) === b).map(k => kitLine(k, false)))}`).join('')}`,
+    { '@type': 'CollectionPage', mainEntity: itemList(list.map(k => [k.s, kitTitle(k)])) });
+}
+
 const used = boxes.filter(b => b.kits.length), boxItems = used.map(b => ['box-' + b.slug, b.name]);
 const boxList = ul(used.map(b => `<li>${link('box-' + b.slug, boxYears(b))}: ${b.kits.length} kits. ${esc(b.about)}</li>`));
-page('overviews', 'Every Bburago kit box design, oldest first', `All ${used.length - 1} Bburago metal kit box designs from 1980 to today, with their years, scales and kits.`, boxList, { '@type': 'CollectionPage', mainEntity: itemList(boxItems) });
+page('overviews', 'Every Bburago metal kit box design since 1980, with photos', `All ${used.length - 1} Bburago metal kit box designs from 1980 to today, with their years, scales and kits.`, boxList, { '@type': 'CollectionPage', mainEntity: itemList(boxItems) });
 
 const sortKey = k => k.code ? k.code.padStart(6, '0') : 'z', priced = kits.filter(k => k.price).sort((a, b) => sortKey(a) < sortKey(b) ? -1 : sortKey(a) > sortKey(b) ? 1 : 0);
 page('sale', 'Bburago metal kits on sale, with asking prices', `Asking prices for ${priced.length} Bburago metal kits from ${num(offers)} offers on eBay and classifieds, checked in ${month}.`,
   `<p>${num(offers)} offers on eBay, classifieds and in shops, checked in ${month}. Offers end quickly, prices are without delivery.</p>${ul(priced.map(k => kitLine(k)))}`, { '@type': 'CollectionPage' });
 
-const intro = `Collector’s catalogue of Bburago (Burago) die-cast metal car kits: ${num(kits.length)} kits and ${codes.length} codes in 1:18, 1:24, 1:32 and 1:43, sorted by box design from 1980 to today, with versions, years and prices.`;
-const home = file => page('', HOME, intro, `<p>${esc(intro)}</p><h2>Box designs, oldest first</h2>${boxList}<h2>All codes</h2><p>${codes.map(c => link(byCode[c].length > 1 ? c : byCode[c][0].s, c)).join(' ')}</p><p><a href="/all-kits.txt">All kits as plain text</a></p>`, { '@type': 'CollectionPage', mainEntity: itemList(boxItems) }, undefined, file);
+const intro = `Collector’s catalogue of Bburago (Burago) die-cast metal car kits: ${num(kits.length)} kits and ${codes.length} codes in 1:18, 1:24, 1:32 and 1:43, sorted by box design from 1980 to today, with versions, box photos, years and prices.`;
+const home = file => page('', HOME, intro, `<p>${esc(intro)}</p><h2>By scale</h2><p>${scales.map(g => link(g.path, `${g.name}: ${g.kits.length} kits`)).join(' ')}</p><h2>By make</h2><p>${brands.map(g => link(g.path, `${g.name}: ${g.kits.length}`)).join(' ')}</p><h2>Box designs, oldest first</h2>${boxList}<h2>All codes</h2><p>${codes.map(c => link(byCode[c].length > 1 ? c : byCode[c][0].s, c)).join(' ')}</p><p><a href="/all-kits.txt">All kits as plain text</a></p>`, { '@type': 'CollectionPage', mainEntity: itemList(boxItems) }, undefined, file);
 home();
 mkdirSync('dist/kits'); home('kits/index.html'); // an old address of the main page
 page('404', 'Page not found', 'This address is not in the catalogue.', '<p>This address is not in the catalogue. <a href="/">See all kits</a>.</p>', { '@type': 'WebPage' }, undefined, '404.html');
 
 // ---- for crawlers
-const all = [['', '1.0'], ['overviews', '0.9'], ['sale', '0.9'], ...boxes.map(b => ['box-' + b.slug, '0.8']), ...shared.map(c => [c, '0.7']), ...kits.map(k => [k.s, '0.5'])];
+const all = [['', '1.0'], ['overviews', '0.9'], ['sale', '0.9'], ...groups.map(g => [g.path, '0.9']), ...boxes.map(b => ['box-' + b.slug, '0.8']), ...shared.map(c => [c, '0.7']), ...kits.map(k => [k.s, '0.5'])];
 if (new Set(all.map(x => x[0])).size !== all.length) throw new Error('Two pages have the same address');
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${all.map(([p, pri]) => `<url><loc>${url(p)}</loc><lastmod>${date}</lastmod><priority>${pri}</priority></url>\n`).join('')}</urlset>\n`);
 
@@ -161,6 +178,7 @@ A code can belong to several kits: the same car often came in newer boxes or oth
 - ${SITE}/7002/ shows all kits with the code 7002
 - ${url(byCode['7002'].at(-1).s)} style addresses show one kit
 - ${SITE}/box-gold-band/ shows all kits in one box design
+- ${groups.map(g => url(g.path)).join(' ')} show all kits of one scale or make
 
 ## Box designs
 
